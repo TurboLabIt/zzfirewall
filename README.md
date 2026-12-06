@@ -105,8 +105,11 @@ and commits its result to `lists/autogen/blacklist.txt` (that is how AbuseIPDB, 
 stamparm/ipsum and the Contabo ranges get in). An index full of shell pipelines would mean every
 box running internet-fetched code as root.
 
-If a single source is unreachable the others are still applied; if all of them are, the running
-ipsets are left untouched and the box keeps being protected by the previous content.
+If a single blocklist source is unreachable the others are still applied; if all of them are, the
+running ipsets are left untouched and the box keeps being protected by the previous content.
+The whitelist is all-or-nothing instead: if even one of its sources is unreachable, the running one
+is kept as it is, since a partial whitelist would block whoever is in the missing source (Bingbot,
+Cloudflare...) until the next run.
 
 
 ## Emergency firewall reset

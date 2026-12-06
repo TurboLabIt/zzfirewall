@@ -4,6 +4,9 @@
 ## One URL per line: every list below is downloaded and merged into the zzfw_Whitelist ipset.
 ## Empty lines and lines starting with "#" are ignored.
 ##
+## All-or-nothing: if even one of them fails to download, the box keeps its current whitelist.
+## ⚠️ a URL that stays broken freezes the whitelist on every box: open it before committing
+##
 ## ⚠️ PLAIN URLs ONLY ⚠️ - see the note in blocklists.txt
 ##
 ## 👉 this is the FLEET-WIDE whitelist. The IPs and DDNS names of a single box go to

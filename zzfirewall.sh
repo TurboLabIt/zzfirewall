@@ -42,10 +42,14 @@ rm -rf $DOWNLOADED_LIST_DIR
 mkdir -p $DOWNLOADED_LIST_DIR
 
 
-## 📃 $1 index URL, $2 local fallback copy of the index, $3 file to build.
+## 📃 $1 index URL, $2 local fallback copy of the index, $3 file to build, $4 optional "all-or-nothing".
 ## The index holds one URL per line ("#" = comment): every listed list is downloaded and merged
 ## into $3. Keeping the URLs in a downloaded file, instead of hardcoded here, is what lets a
 ## source be added/removed fleet-wide: no box ever git-pulls this script after the setup (#3)
+##
+## 🟢 all-or-nothing: if even one source fails, $3 is left empty, so createIpSet keeps the live set as it is.
+## The whitelist needs it: built from some of its sources it's a SHORTER whitelist, and whoever is in the
+## missing one (Bingbot, Cloudflare...) gets blocked until the next run. A partial blocklist still blocks
 ##
 ## ⚠️ the index is DATA, never code: a source needing processing does not belong in it, or every
 ## box would run internet-fetched shell as root. Those live in generators/generate-lists.sh
@@ -54,6 +58,7 @@ function buildListFromIndex()
   local INDEX_URL="$1"
   local INDEX_FALLBACK_FULLPATH="$2"
   local OUTPUT_FULLPATH="$3"
+  local ALL_OR_NOTHING="$4"
 
   local INDEX_FULLPATH=${DOWNLOADED_LIST_DIR}index-$(basename "${INDEX_FALLBACK_FULLPATH}")
 
@@ -72,6 +77,7 @@ function buildListFromIndex()
   : > "${OUTPUT_FULLPATH}"
   local LIST_URL
   local LIST_FULLPATH=${DOWNLOADED_LIST_DIR}index-item.txt
+  local FAILED_SOURCES=0
 
   ## tr: the index is edited on GitHub, where a CRLF is one click away
   while read -r LIST_URL; do
@@ -89,8 +95,9 @@ function buildListFromIndex()
 
     if [ "$?" != 0 ] || [ ! -s "${LIST_FULLPATH}" ]; then
 
-      ## one dead source must not cost us the other ones
+      ## one dead source must not cost us the other ones (all-or-nothing aside, see below)
       fxWarning "⚠️ ##${LIST_URL}## download failed, skipping it"
+      FAILED_SOURCES=$(( FAILED_SOURCES + 1 ))
       continue
     fi
 
@@ -106,7 +113,14 @@ function buildListFromIndex()
 
   done < <(tr -d '\r' < "${INDEX_FULLPATH}")
 
-  if [ ! -s "${OUTPUT_FULLPATH}" ]; then
+  if [ "${ALL_OR_NOTHING}" = "all-or-nothing" ] && [ "${FAILED_SOURCES}" != 0 ]; then
+
+    ## emptied, not deleted: createIpSet still creates the set (the rules need it after a reboot), then keeps it as it is
+    fxWarning "⚠️ ${FAILED_SOURCES} source(s) of ##$(basename "${OUTPUT_FULLPATH}")## failed: all-or-nothing, the current set is kept"
+    : > "${OUTPUT_FULLPATH}"
+
+  elif [ ! -s "${OUTPUT_FULLPATH}" ]; then
+
     ## createIpSet keeps the running set as it is, so the box stays protected by the previous content
     fxWarning "⚠️ every source of ##$(basename "${OUTPUT_FULLPATH}")## failed!"
   fi
@@ -194,7 +208,7 @@ zzfwIpv6
 IP_WHITELIST_FULLPATH=${DOWNLOADED_LIST_DIR}autogen-whitelist.txt
 buildListFromIndex \
   https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/whitelists.txt \
-  "${SCRIPT_DIR}lists/whitelists.txt" "${IP_WHITELIST_FULLPATH}"
+  "${SCRIPT_DIR}lists/whitelists.txt" "${IP_WHITELIST_FULLPATH}" all-or-nothing
 
 fxTitle "⏬ Downloading Google IP list (complete)..."
 DOWNLOADED_FILE_IPLIST_GOOGLE_ALL=${DOWNLOADED_LIST_DIR}google.txt
