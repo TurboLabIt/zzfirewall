@@ -295,3 +295,6 @@
 ## WordPress CVE-2026-87902 attacks https://turbolab.it/4873
 169.58.48.193
 169.58.48.195
+
+## Hetzner Cloud VPS: stuck in phpBB's sid= links (thanks lists, FAQ) since 2026-12-05, ignores robots.txt
+178.105.18.28
