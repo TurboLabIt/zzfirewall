@@ -298,3 +298,5 @@
 
 ## Hetzner Cloud VPS: stuck in phpBB's sid= links (thanks lists, FAQ) since 2026-12-05, ignores robots.txt
 178.105.18.28
+# same scraper on a new address, 2026-12-08
+49.13.74.140
