@@ -45,6 +45,18 @@ $txtApple = implode(PHP_EOL, getGoogleIpList(APPLEBOT_URL) ) . PHP_EOL;
 $txtWhitelist .= $txtApple;
 
 
+echo "⚙️ Allow from OAI-AdsBot (ChatGPT ads)..." . PHP_EOL;
+// https://developers.openai.com/api/docs/bots
+// it visits only the landing pages of the ads submitted to ChatGPT: if it can't reach them, the ad is rejected.
+// The other OpenAI bots (GPTBot, OAI-SearchBot, ChatGPT-User) are NOT whitelisted
+// same JSON format as Google's ("prefixes" => "ipv4Prefix"), so getGoogleIpList() parses it as it is
+const OPENAI_ADSBOT_URL = 'https://openai.com/adsbot.json';
+$txtWhitelist .= PHP_EOL . PHP_EOL . '## 🔎 Allow from OAI-AdsBot - ' . OPENAI_ADSBOT_URL . PHP_EOL;
+
+$txtOpenaiAds = implode(PHP_EOL, getGoogleIpList(OPENAI_ADSBOT_URL) ) . PHP_EOL;
+$txtWhitelist .= $txtOpenaiAds;
+
+
 /**
  * Allow connections from Uptimerobot...
  * ===================================
@@ -164,6 +176,10 @@ file_put_contents($filePath, $txtDuckDuckGo);
 $filePath = WHITELIST_OUT_PATH . 'apple-search.txt';
 echo "⚙️ Writing the file to " . $filePath . "..." . PHP_EOL;
 file_put_contents($filePath, $txtApple);
+
+$filePath = WHITELIST_OUT_PATH . 'openai-ads.txt';
+echo "⚙️ Writing the file to " . $filePath . "..." . PHP_EOL;
+file_put_contents($filePath, $txtOpenaiAds);
 
 $filePath = WHITELIST_OUT_PATH . 'meta.txt';
 echo "⚙️ Writing the file to " . $filePath . "..." . PHP_EOL;
