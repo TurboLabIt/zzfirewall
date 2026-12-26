@@ -14,6 +14,16 @@ fxLinkBin ${INSTALL_DIR}${SCRIPT_NAME}-reset.sh
 fxLinkBin ${INSTALL_DIR}whitelister/whitelister.sh ${SCRIPT_NAME}-whitelist-update
 
 
+## a "minimized" Ubuntu ships without iptables and cron: the reset below can't run without the former,
+## and without the latter nothing re-applies the rules after a reboot
+if [ -z "$(command -v iptables)" ] || [ -z "$(command -v ipset)" ] || [ -z "$(command -v cron)" ]; then
+
+  fxTitle "📦 Installing the required packages..."
+  fxAptUpdate
+  sudo apt install iptables ipset cron -y
+fi
+
+
 if [ ! -f "/etc/cron.d/zzfirewall" ]; then
   cp "${INSTALL_DIR}cron/cron" "/etc/cron.d/zzfirewall"
 fi
