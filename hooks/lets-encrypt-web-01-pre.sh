@@ -22,7 +22,7 @@ while [ "${ANCESTOR_PID:-0}" -gt 1 ]; do
 done
 
 ## the certificates NOT renewed via DNS
-CERTBOT_WEB_RENEWALS=$(grep -LE '^(pref_challs = dns-01,?|authenticator = dns-.+)$' /etc/letsencrypt/renewal/*.conf)
+CERTBOT_WEB_RENEWALS=$(grep -sLE '^(pref_challs = dns-01,?|authenticator = dns-.+)$' /etc/letsencrypt/renewal/*.conf)
 
 if [ "${CERTBOT_IS_RENEW}" = 1 ] && [ -z "${CERTBOT_WEB_RENEWALS}" ]; then
 
