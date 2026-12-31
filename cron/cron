@@ -5,7 +5,7 @@ PATH=/sbin:/bin:/usr/sbin:/usr/bin
 @reboot root sleep 45 && bash "/usr/local/turbolab.it/zzfirewall/cron/cron.sh" > /dev/null 2>&1 
 
 ## Daily firewall update
-# note: the project maintainer updates the lists at https://github.com/TurboLabIt/zzfirewall/blob/main/cron/cron-maintainer
+# note: the project maintainer updates the lists at https://github.com/TurboLabIt/zzfirewall/blob/main/generators/cron-maintainer
 50 12 * * * root bash "/usr/local/turbolab.it/zzfirewall/cron/cron.sh" > /dev/null 2>&1 
 
 ## Periodically allow from local whitelist (IPs and DDNS)

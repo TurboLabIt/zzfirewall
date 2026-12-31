@@ -127,6 +127,21 @@ function buildListFromIndex()
 }
 
 
+## 📄 $1 list URL, $2 file to build. After a failed download $2 is empty: createIpSet still creates the set (the rules
+## need it after a reboot), then keeps it as it is. An error page (hence -f) or half a list would replace the live one
+function downloadList()
+{
+  local LIST_URL="$1"
+  local OUTPUT_FULLPATH="$2"
+
+  if ! curl -fLo "${OUTPUT_FULLPATH}" "${LIST_URL}"; then
+
+    fxWarning "⚠️ ##${LIST_URL}## download failed: the current set is kept"
+    : > "${OUTPUT_FULLPATH}"
+  fi
+}
+
+
 fxTitle "🤝 Disable nf_conntrack_tcp_loose"
 ## https://serverfault.com/a/1128235
 if [ "${DISABLE_TCP_LOOSE_CONN}" != 0 ]; then
@@ -212,7 +227,7 @@ buildListFromIndex \
 
 fxTitle "⏬ Downloading Google IP list (complete)..."
 DOWNLOADED_FILE_IPLIST_GOOGLE_ALL=${DOWNLOADED_LIST_DIR}google.txt
-curl -Lo "${DOWNLOADED_FILE_IPLIST_GOOGLE_ALL}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/refs/heads/main/lists/autogen/google.txt
+downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/refs/heads/main/lists/autogen/google.txt" "${DOWNLOADED_FILE_IPLIST_GOOGLE_ALL}"
 
 ## ${var,,} lowercases it: "EU", "Eu" and "eu" are the same list. Each name is a file in lists/geos/
 ## on GitHub, and raw.githubusercontent.com is case-sensitive: "Italy" would 404
@@ -222,7 +237,7 @@ for GEOALLOW_COUNTRY in "${GEOALLOW_WEB_COUNTRIES_ARRAY[@]}"; do
   GEOALLOW_COUNTRY=$(echo "$GEOALLOW_COUNTRY" | xargs)
   if [ -n "$GEOALLOW_COUNTRY" ]; then
     fxTitle "⏬ Downloading ${GEOALLOW_COUNTRY} IP list for geo-allow..."
-    curl -Lo "${DOWNLOADED_LIST_DIR}geoallow-${GEOALLOW_COUNTRY}.txt" "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/${GEOALLOW_COUNTRY}.txt"
+    downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/${GEOALLOW_COUNTRY}.txt" "${DOWNLOADED_LIST_DIR}geoallow-${GEOALLOW_COUNTRY}.txt"
   fi
 done
 
@@ -239,13 +254,13 @@ DOWNLOADED_FILE_IPLIST_GOOGLE_CLOUD=${DOWNLOADED_LIST_DIR}google-cloud.txt
 if [ "${ALLOW_GOOGLE_CLOUD}" != 1 ]; then
 
   fxTitle "⏬ Downloading Google Cloud IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GOOGLE_CLOUD}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/refs/heads/main/lists/autogen/google-cloud.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/refs/heads/main/lists/autogen/google-cloud.txt" "${DOWNLOADED_FILE_IPLIST_GOOGLE_CLOUD}"
 fi
 
 ## always downloaded: the zzfw_Claude ipset is used both by ALLOW_CLAUDE=1 (ACCEPT) and ALLOW_CLAUDE=0 (DROP)
 fxTitle "⏬ Downloading Claude (Anthropic) IP list..."
 DOWNLOADED_FILE_IPLIST_CLAUDE=${DOWNLOADED_LIST_DIR}claude.txt
-curl -Lo "${DOWNLOADED_FILE_IPLIST_CLAUDE}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/refs/heads/main/lists/autogen/claude.txt
+downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/refs/heads/main/lists/autogen/claude.txt" "${DOWNLOADED_FILE_IPLIST_CLAUDE}"
 
 
 ##################
@@ -255,42 +270,42 @@ DOWNLOADED_FILE_IPLIST_GEO_ARAB=${DOWNLOADED_LIST_DIR}geos-arab.txt
 if [ "${GEOBLOCK}" != 0 ] && [ ${GEOBLOCK_ARAB} != 0 ]; then
 
   fxTitle "⏬ Downloading 🇦🇪 Arab IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GEO_ARAB}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/arab.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/arab.txt" "${DOWNLOADED_FILE_IPLIST_GEO_ARAB}"
 fi
 
 DOWNLOADED_FILE_IPLIST_GEO_CHINA=${DOWNLOADED_LIST_DIR}geos-china.txt
 if [ "${GEOBLOCK}" != 0 ] && [ ${GEOBLOCK_CHINA} != 0 ]; then
 
   fxTitle "⏬ Downloading 🇨🇳 China IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GEO_CHINA}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/china.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/china.txt" "${DOWNLOADED_FILE_IPLIST_GEO_CHINA}"
 fi
 
 DOWNLOADED_FILE_IPLIST_GEO_INDIA=${DOWNLOADED_LIST_DIR}geos-india.txt
 if [ "${GEOBLOCK}" != 0 ] && [ ${GEOBLOCK_INDIA} != 0 ]; then
 
   fxTitle "⏬ Downloading 🇮🇳 India IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GEO_INDIA}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/india.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/india.txt" "${DOWNLOADED_FILE_IPLIST_GEO_INDIA}"
 fi
 
 DOWNLOADED_FILE_IPLIST_GEO_KOREA=${DOWNLOADED_LIST_DIR}geos-korea.txt
 if [ "${GEOBLOCK}" != 0 ] && [ ${GEOBLOCK_KOREA} != 0 ]; then
 
   fxTitle "⏬ Downloading 🇰🇷 Korea IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GEO_KOREA}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/korea.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/korea.txt" "${DOWNLOADED_FILE_IPLIST_GEO_KOREA}"
 fi
 
 DOWNLOADED_FILE_IPLIST_GEO_RUSSIA=${DOWNLOADED_LIST_DIR}geos-russia.txt
 if [ "${GEOBLOCK}" != 0 ] && [ ${GEOBLOCK_RUSSIA} != 0 ]; then
 
   fxTitle "⏬ Downloading 🇷🇺 Russia IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GEO_RUSSIA}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/russia.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/russia.txt" "${DOWNLOADED_FILE_IPLIST_GEO_RUSSIA}"
 fi
 
 DOWNLOADED_FILE_IPLIST_GEO_SOUTH_AMERICA=${DOWNLOADED_LIST_DIR}geos-south-america.txt
 if [ "${GEOBLOCK}" != 0 ] && [ ${GEOBLOCK_SOUTH_AMERICA} != 0 ]; then
 
   fxTitle "⏬ Downloading 🇧🇷 South America IP list..."
-  curl -Lo "${DOWNLOADED_FILE_IPLIST_GEO_SOUTH_AMERICA}" https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/south-america.txt
+  downloadList "https://raw.githubusercontent.com/TurboLabIt/zzfirewall/main/lists/geos/south-america.txt" "${DOWNLOADED_FILE_IPLIST_GEO_SOUTH_AMERICA}"
 fi
 
 
@@ -647,7 +662,7 @@ if [ -d /etc/pure-ftpd/conf/ ]; then
 
   else
   
-    curl -o "/etc/pure-ftpd/conf/PassivePortRange" https://raw.githubusercontent.com/TurboLabIt/webstackup/master/config/pure-ftpd/PassivePortRange
+    curl -fo "/etc/pure-ftpd/conf/PassivePortRange" https://raw.githubusercontent.com/TurboLabIt/webstackup/master/config/pure-ftpd/PassivePortRange
   fi
   
   ls -la /etc/pure-ftpd/conf/
